@@ -15,7 +15,7 @@ This analysis identifies which airlines, airports, times of day, and operational
 ### 3. What did you do?
 * **Data Audit & Cleaning (`cleaning_log.csv`):** Validated **5,819,079** raw flight records alongside airline and airport reference tables; deduplicated 1 exact composite-key duplicate (**5,819,078** valid flights); mapped **486,165** Month 10 numeric 5-digit DOT airport IDs to IATA codes to preserve 100% of October volume; parsed integer `HHMM` timestamps (`2400 -> 00:00`); and excluded **105,070** cancelled/diverted rows from the on-time arrival denominator while retaining them to compute cancellation rates.
 * **Exploratory & Confounder Analysis (`NL_FlightDelays.ipynb`):** Evaluated monthly airline delay rates (`ARRIVAL_DELAY >= 15`), cancellation rates, average delay duration, and the 5 root-cause shares; tested hourly cascade accumulation, departure-to-arrival air recovery, and Top-10 congested hub confounders.
-* **Leak-Free Pre-Departure Classifier (`src/predict_delays.py`):** Trained a `HistGradientBoostingClassifier` using **only pre-departure features** (`AIRLINE`, `ORIGIN_AIRPORT`, `DESTINATION_AIRPORT`, `MONTH`, `DAY_OF_WEEK`, `SCHED_DEP_HOUR`, `DISTANCE`, `SCHEDULED_TIME`) with inside-fold target encoding on an unseen **20% stratified holdout split**.
+* **Leak-Free Pre-Departure Classifier (`NL_FlightDelays.ipynb`):** Trained a `HistGradientBoostingClassifier` using **only pre-departure features** (`AIRLINE`, `ORIGIN_AIRPORT`, `DESTINATION_AIRPORT`, `MONTH`, `DAY_OF_WEEK`, `SCHED_DEP_HOUR`, `DISTANCE`, `SCHEDULED_TIME`) with inside-fold target encoding on an unseen **20% stratified holdout split**.
 
 ---
 
