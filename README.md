@@ -41,6 +41,6 @@ This analysis identifies which airlines, airports, times of day, and operational
 
 ### Repository Structure
 * `NL_FlightDelays.ipynb` — Full end-to-end analysis notebook (Business Context, Data Overview, Cleaning, EDA, Modeling, Recommendations)
-* `src/clean_data.py` — Modular data cleaning and validation pipeline
-* `src/predict_delays.py` — Leak-free pre-departure model training and evaluation script
+* `src/audit.py` — Raw schema, row-count, and anomaly validation module
+* `src/cleaning.py` — Reproducible, memory-safe cleaning and feature-engineering pipeline
 * `cleaning_log.csv` — Step-by-step audit of all data anomalies fixed and their impact on row counts and KPIs
