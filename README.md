@@ -6,16 +6,16 @@ This analysis identifies which airlines, airports, times of day, and operational
 ---
 
 ### 2. What is the business impact?
-* **Passenger Early Warning:** Catching **~52%** of delayed flights before departure provides early warning to **~5,517,095 passengers per month**, based on an assumed average of **120 passengers per flight**.
-* **Superior Risk Targeting:** Compared to a simple evening rule of thumb (flagging all 16:00–21:00 departures, which catches 42.35% of delays with a 74.91% false-alarm rate), the pre-departure classifier increases delay capture by **+9.53 percentage points (51.88% recall)** while reducing false alarms by **5.05 percentage points (69.86% false-alarm rate)**.
+* **Passenger Early Warning:** Catching **about 52%** of delayed flights before departure provides early warning to **about 5,526,445 passengers per month**, based on an assumed average of **120 passengers per flight**.
+* **Superior Risk Targeting:** Compared to a simple evening rule of thumb (flagging all 16:00–21:00 departures, which catches 42.35% of delays with a 74.91% false-alarm rate), the pre-departure classifier increases delay capture by **+9.62 percentage points (51.97% recall)** while reducing false alarms by **4.99 percentage points (69.92% false-alarm rate)**.
 * **Targeted Cancellation Mitigation:** Pinpointing regional carrier outliers—such as **MQ (5.10% cancellation rate)** and **EV (2.66%)** vs. mainline carriers like **DL (0.44%)** and **HA (0.22%)**—focuses schedule buffer and consolidation interventions where passenger disruption is highest.
 
 ---
 
 ### 3. What did you do?
-* **Data Audit & Cleaning (`cleaning_log.csv`):** Validated **5,819,079** raw flight records alongside airline and airport reference tables; deduplicated 1 exact composite-key duplicate (**5,819,078** valid flights); mapped **486,165** Month 10 numeric 5-digit DOT airport IDs to IATA codes to preserve 100% of October volume; parsed integer `HHMM` timestamps (`2400 -> 00:00`); and excluded **105,070** cancelled/diverted rows from the on-time arrival denominator while retaining them to compute cancellation rates.
+* **Data Audit & Cleaning (`cleaning_log.csv`):** Validated **5,819,079** raw flight records alongside airline and airport reference tables; deduplicated 1 exact composite-key duplicate (**5,819,078** valid flights); mapped **486,165** Month 10 numeric 5-digit DOT airport IDs to 3-letter IATA codes (`ORIGIN_IATA`, `DEST_IATA`) to preserve 100% of October volume; parsed integer `HHMM` timestamps (`2400 -> 00:00`); and excluded **105,070** cancelled/diverted rows from the on-time arrival denominator while retaining them to compute cancellation rates.
 * **Exploratory & Confounder Analysis (`NL_FlightDelays.ipynb`):** Evaluated monthly airline delay rates (`ARRIVAL_DELAY >= 15`), cancellation rates, average delay duration, and the 5 root-cause shares; tested hourly cascade accumulation, departure-to-arrival air recovery, and Top-10 congested hub confounders.
-* **Leak-Free Pre-Departure Classifier (`NL_FlightDelays.ipynb`):** Trained a `HistGradientBoostingClassifier` using **only pre-departure features** (`AIRLINE`, `ORIGIN_AIRPORT`, `DESTINATION_AIRPORT`, `MONTH`, `DAY_OF_WEEK`, `SCHED_DEP_HOUR`, `DISTANCE`, `SCHEDULED_TIME`) with inside-fold target encoding on an unseen **20% stratified holdout split**.
+* **Leak-Free Pre-Departure Classifier (`NL_FlightDelays.ipynb`):** Trained a `HistGradientBoostingClassifier` using **only pre-departure features** (`AIRLINE`, `ORIGIN_IATA`, `DEST_IATA`, `MONTH`, `DAY_OF_WEEK`, `SCHED_DEP_HOUR`, `DISTANCE`, `SCHEDULED_TIME`) with inside-fold target encoding on an unseen **20% stratified holdout split**.
 
 ---
 
@@ -23,7 +23,7 @@ This analysis identifies which airlines, airports, times of day, and operational
 * **Knock-On Evening Cascade:** Arrival delay rates climb steadily from **7.3% at 05:00** to a peak of **26.3% between 18:00 and 20:00**, directly tracking the surge in average `LATE_AIRCRAFT_DELAY` from nearly **0 minutes at 05:00** to **~7.8 minutes by 18:00–20:00**.
 * **Flights Rarely Make Up Time in the Air:** Of the **1,050,422** completed flights departing $\ge 15$ minutes late, **79.09%** still arrived $\ge 15$ minutes late—only **20.91%** recovered in the air. Conversely, **95.01%** of on-time departures arrived on time.
 * **Distinct Carrier Failure Modes:** Weather accounts for under **11%** of delay minutes across every airline. Point-to-point carrier **WN (Southwest)** is dominated by knock-on late aircraft delays (**51.03%**), **NK (Spirit)** is heavily impacted by air traffic/system delays (**43.52%**), and regional carriers **MQ (5.10%)** and **EV (2.66%)** cancel at 6x–11x the rate of mainline peers (**DL 0.44%**, **AS 0.39%**, **HA 0.22%**).
-* **Hub Congestion Adds a Penalty, But Does Not Explain Everything:** Departing from a Top-10 congested hub increases delay rates across almost all carriers (e.g., **NK** jumps from **26.83%** at non-hubs to **33.66%** at Top-10 hubs; **HA** rises by **+13.31 percentage points** on mainland hubs), yet **NK (26.83%)** and **F9 (25.14%)** still experience high delays outside major hubs.
+* **Hub Congestion Adds a Penalty, But Does Not Explain Everything:** Departing from a Top-10 congested hub increases delay rates across major carriers (e.g., **NK** jumps from **27.15%** at non-hubs to **32.64%** at Top-10 hubs; **HA** rises by **+13.16 percentage points** on mainland hubs), yet **NK (27.15%)** and **F9 (26.29%)** still experience high delays outside major hubs.
 
 ---
 
@@ -35,12 +35,13 @@ This analysis identifies which airlines, airports, times of day, and operational
 * **For Airline & Operations Partners:**
   * **Pad Mid-Day Turnaround Buffers:** Adding 10–15 minutes of turnaround buffer on high-utilization point-to-point rotations (such as **WN**, where 51.03% of delay minutes are knock-on) dampens evening delay cascades.
   * **Pre-Consolidate Regional Feeder Schedules:** Proactively thin low-load frequencies on **MQ** and **EV** ahead of forecast disruptions to prevent cascading last-minute cancellations.
-  * **Ingest Live Inbound Tail Telemetry:** Connecting real-time `TAIL_NUMBER` previous-leg arrival status to this pre-departure model will sharply reduce the **69.86%** false-alarm rate while preserving high delay capture.
+  * **Ingest Live Inbound Tail Telemetry:** Connecting real-time `TAIL_NUMBER` previous-leg arrival status to this pre-departure model will sharply reduce the **69.92%** false-alarm rate while preserving high delay capture.
 
 ---
 
-### Repository Structure
+### Repository Structure & Cleaned Dataset
 * `NL_FlightDelays.ipynb` — Full end-to-end analysis notebook (Business Context, Data Overview, Cleaning, EDA, Modeling, Recommendations)
 * `src/audit.py` — Raw schema, row-count, and anomaly validation module
 * `src/cleaning.py` — Reproducible, memory-safe cleaning and feature-engineering pipeline
 * `cleaning_log.csv` — Step-by-step audit of all data anomalies fixed and their impact on row counts and KPIs
+* * **Cleaned Dataset (`flights_cleaned.zip`, 177.97 MB):** Downloadable directly from the [v1.0.0 GitHub Release](https://github.com/flight-ops-analytics/flight-delays-cancellations-analytics/releases/tag/v1.0.0) (or regenerated locally by running `src/cleaning.py`)
