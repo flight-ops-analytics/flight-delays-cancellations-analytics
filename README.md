@@ -48,7 +48,7 @@ This analysis identifies which airlines, airports, routes, times of day, and ope
 ### Repository Structure, Dashboard & Cleaned Dataset
 * **Interactive Tableau Dashboard & Story:** [US_Flight_Delays_Dashboard (Tableau Public)](https://public.tableau.com/app/profile/data.analyst.candidate/viz/US_Flight_Delays_Dashboard/ExecutiveOverview?publish=yes)
 * `NL_FlightDelays.ipynb` — Full end-to-end analysis notebook (Business Context, Data Overview, Cleaning, EDA, Modeling, Recommendations)
-* `NL_FlightDelays.pdf` — Executive Operations Analytics Report (10 pages)
+* `NL_FlightDelays.pdf` — Executive Operations Analytics Report (9 pages)
 * `src/audit.py` — Raw schema, row-count, and anomaly validation module
 * `src/cleaning.py` — Reproducible, memory-safe cleaning and feature-engineering pipeline
 * `cleaning_log.csv` — Step-by-step audit of all data anomalies fixed and their impact on row counts and KPIs
